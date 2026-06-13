@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Salary Predictor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f5f6fa;
+      color: #1a1d23;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #1a56db;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.03em;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      color: #64748b;
+      font-weight: 400;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .card-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    /* ── Form ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #0f172a;
+      font-size: 0.875rem;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    .field select:focus,
+    .field input:focus {
+      outline: none;
+      border-color: #1a56db;
+      box-shadow: 0 0 0 3px rgba(26,86,219,0.1);
+      background: #fff;
+    }
+
+    /* ── Button ── */
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: #1a56db;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: 0.01em;
+    }
+
+    .btn:hover { background: #1648c0; }
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    /* ── Error ── */
+    .error-msg {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 10px 14px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      color: #dc2626;
+      font-size: 0.82rem;
+    }
+
+    /* ── Result ── */
+    .result-card { display: none; }
+
+    .result-header {
+      text-align: center;
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .result-context {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .result-salary {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.04em;
+      margin-bottom: 4px;
+    }
+
+    .result-salary span {
+      font-size: 1.5rem;
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .result-desc {
+      font-size: 0.83rem;
+      color: #64748b;
+    }
+
+    /* ── Badges ── */
+    .badges {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .badge-blue   { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-green  { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+    .badge-gray   { background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; }
+
+    /* ── Comparison ── */
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 1rem;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .bar-label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      min-width: 55px;
+      text-align: right;
+      font-weight: 400;
+    }
+
+    .bar-label.active {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .bar-outer {
+      flex: 1;
+      background: #f1f5f9;
+      border-radius: 4px;
+      height: 7px;
+      overflow: hidden;
+    }
+
+    .bar-inner {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .bar-amount {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      min-width: 85px;
+      font-weight: 400;
+    }
+
+    .bar-amount.active {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    /* ── Stats ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a56db;
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: 1fr; }
+      .result-salary { font-size: 2.2rem; }
+      .stats { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-badge">Machine Learning · Random Forest</div>
+      <h1>AI Salary Predictor</h1>
+      <p>Estimasi gaji posisi AI secara global berdasarkan 90.000 data nyata</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card">
+      <div class="card-title">Masukkan Profil Anda</div>
+      <div class="grid">
+        <div class="field">
+          <label>Negara</label>
+          <select id="country">
+            {% for c in countries %}
+            <option value="{{ c }}" {% if c == 'USA' %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Job Role</label>
+          <select id="job_role">
+            {% for r in job_roles %}
+            <option value="{{ r }}" {% if r == 'Machine Learning Engineer' %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Experience Level</label>
+          <select id="exp_level">
+            {% for l in exp_levels %}
+            <option value="{{ l }}" {% if l == 'Senior' %}selected{% endif %}>{{ l }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Tahun Pengalaman</label>
+          <input type="number" id="exp_years" value="6" min="0" max="40" placeholder="Contoh: 6">
+        </div>
+      </div>
+      <button class="btn" id="predictBtn" onclick="predict()">Hitung Estimasi Gaji</button>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <!-- Result Card -->
+    <div class="card result-card" id="resultCard">
+      <div class="result-header">
+        <div class="result-context" id="resultContext"></div>
+        <div class="result-salary" id="resultSalary"></div>
+        <div class="result-desc" id="resultDesc">per tahun · estimasi model Random Forest</div>
+        <div class="badges" id="badges"></div>
+      </div>
+
+      <div class="section-label">Perbandingan Antar Level</div>
+      <div id="levelBars"></div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-val">R² 0.93</div>
+          <div class="stat-lbl">Akurasi model</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">±$9,242</div>
+          <div class="stat-lbl">Rata-rata error</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">90.000</div>
+          <div class="stat-lbl">Data training</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">Model dibangun dengan scikit-learn · Data: Global AI Jobs Dataset</div>
+
+  </div>
+
+  <script>
+    const LEVEL_COLORS = {
+      Entry:  '#60a5fa',
+      Mid:    '#34d399',
+      Senior: '#1a56db',
+      Lead:   '#7c3aed'
+    };
+
+    function fmt(n) {
+      return '$' + Math.round(n).toLocaleString();
+    }
+
+    async function predict() {
+      const btn    = document.getElementById('predictBtn');
+      const errMsg = document.getElementById('errorMsg');
+      errMsg.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Menghitung...';
+
+      const payload = {
+        country:   document.getElementById('country').value,
+        job_role:  document.getElementById('job_role').value,
+        exp_level: document.getElementById('exp_level').value,
+        exp_years: document.getElementById('exp_years').value
+      };
+
+      try {
+        const res  = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          errMsg.textContent = 'Error: ' + data.error;
+          errMsg.style.display = 'block';
+          return;
+        }
+
+        // Tampilkan result
+        const card = document.getElementById('resultCard');
+        card.style.display = 'block';
+
+        document.getElementById('resultContext').textContent =
+          `${data.job_role} · ${data.country} · ${data.exp_level} Level · ${data.exp_years} Tahun`;
+
+        const salaryEl = document.getElementById('resultSalary');
+        salaryEl.innerHTML = `<span>USD </span>${fmt(data.salary)}`;
+
+        // Badges
+        document.getElementById('badges').innerHTML = `
+          <span class="badge badge-blue">${data.country}</span>
+          <span class="badge badge-green">${data.exp_level}</span>
+          <span class="badge badge-gray">${data.job_role}</span>
+        `;
+
+        // Level comparison bars
+        const comp   = data.level_comparison;
+        const maxSal = Math.max(...Object.values(comp));
+        const bars   = document.getElementById('levelBars');
+        bars.innerHTML = '';
+
+        ['Entry', 'Mid', 'Senior', 'Lead'].forEach(lvl => {
+          const s      = comp[lvl];
+          const pct    = Math.round((s / maxSal) * 100);
+          const active = lvl === data.exp_level;
+          const row    = document.createElement('div');
+          row.className = 'bar-row';
+          row.innerHTML = `
+            <span class="bar-label ${active ? 'active' : ''}">${lvl}</span>
+            <div class="bar-outer">
+              <div class="bar-inner" style="width:${pct}%; background:${LEVEL_COLORS[lvl]}; opacity:${active ? 1 : 0.35}"></div>
+            </div>
+            <span class="bar-amount ${active ? 'active' : ''}">${fmt(s)}</span>
+          `;
+          bars.appendChild(row);
+        });
+
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (err) {
+        errMsg.textContent = 'Gagal menghubungi server. Pastikan Flask berjalan.';
+        errMsg.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Hitung Estimasi Gaji';
+      }
+    }
+  </script>
+
+</body>
+</html>
